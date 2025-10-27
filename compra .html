@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tienda de Alimentos | Selección de Productos</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <style>
+    body{background:#f8f9fa}
+    .container-xxl{max-width:1100px}
+    .card .badge-seleccion{display:none}
+    .card.seleccionada .badge-seleccion{display:inline-block}
+    .hover-box{background:#eee;padding:12px;border-radius:8px;transition:background-color .3s}
+    #miDiv{width:200px;height:120px;line-height:120px;border-radius:10px;background:#ffc107;margin:auto;color:#002;color:#002;font-weight:600}
+  </style>
+</head>
+<body>
+  <header class="py-4 bg-dark text-white">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between">
+      <h1 class="h3 m-0">🛒 Tienda de Alimentos</h1>
+      <div class="d-flex align-items-center gap-3">
+        <span id="reloj" class="small text-warning">--:--:--</span>
+        <span class="badge text-bg-light">Carrito: <span id="carrito">0</span></span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="bg-body border-bottom">
+    <div class="container-xxl py-2 d-flex gap-3">
+      <a href="#" class="nav-link px-0">Inicio</a>
+      <a href="#" class="nav-link px-0">Frutas</a>
+      <a href="#" class="nav-link px-0">Snacks</a>
+      <a href="#" class="nav-link px-0">Bebidas</a>
+    </div>
+  </nav>
+
+  <main class="container-xxl py-4">
+
+    <!-- GALERÍA DE PRODUCTOS (Alimentos) -->
+    <h2 class="h4 mb-3">Productos destacados</h2>
+    <div class="row g-4">
+
+      <!-- CARD 1: Manzana Roja -->
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border" id="card-manzana" data-seleccionado="false">
+          <img src="https://images.unsplash.com/photo-1570913149827-d2ac84ab3f9a?q=80&w=1200&auto=format&fit=crop" class="card-img-top" alt="Manzana roja"/>
+          <div class="card-body">
+            <h5 class="card-title d-flex align-items-center justify-content-between">
+              Manzana Roja
+              <span class="badge text-bg-success badge-seleccion">Seleccionado</span>
+            </h5>
+            <p class="card-text small text-muted" id="desc-manzana">
+              Manzanas frescas de huerto local. Ricas en fibra y vitaminas.
+            </p>
+            <p class="fw-bold m-0">$25 MXN / pza</p>
+
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-success flex-fill" id="btn1-manzana">Botón 1: Seleccionar</button>
+              <button class="btn btn-outline-danger flex-fill" id="btn2-manzana">Botón 2: Retirar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: Sándwich de Pollo -->
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border border-primary" id="card-sandwich" data-seleccionado="false">
+          <img src="https://images.unsplash.com/photo-1603048297172-c92544798d5a?q=80&w=1200&auto=format&fit=crop" class="card-img-top" alt="Sándwich de pollo"/>
+          <div class="card-body">
+            <h5 class="card-title d-flex align-items-center justify-content-between">
+              Sándwich de Pollo
+              <span class="badge text-bg-success badge-seleccion">Seleccionado</span>
+            </h5>
+            <p class="card-text small text-muted" id="desc-sandwich">
+              Pan artesanal, pechuga de pollo, lechuga, tomate y aderezo.
+            </p>
+            <p class="fw-bold m-0">$69 MXN</p>
+
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-success flex-fill" id="btn1-sandwich">Botón 1: Seleccionar</button>
+              <button class="btn btn-outline-danger flex-fill" id="btn2-sandwich">Botón 2: Retirar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: Jugo Natural -->
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border" id="card-jugo" data-seleccionado="false">
+          <img src="https://images.unsplash.com/photo-1534080564583-6be75777b70a?q=80&w=1200&auto=format&fit=crop" class="card-img-top" alt="Jugo natural"/>
+          <div class="card-body">
+            <h5 class="card-title d-flex align-items-center justify-content-between">
+              Jugo Natural Naranja
+              <span class="badge text-bg-success badge-seleccion">Seleccionado</span>
+            </h5>
+            <p class="card-text small text-muted" id="desc-jugo">
+              100% jugo de naranja recién exprimido. Sin azúcar añadida.
+            </p>
+            <p class="fw-bold m-0">$42 MXN</p>
+
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-success flex-fill" id="btn1-jugo">Botón 1: Seleccionar</button>
+              <button class="btn btn-outline-danger flex-fill" id="btn2-jugo">Botón 2: Retirar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- EXTRAS (Sección con TODOS tus fragmentos integrados) -->
+    <hr class="my-5">
+
+    <section>
+      <h3 class="h5">Extras (tus fragmentos integrados)</h3>
+
+      <!-- 1) onclick -->
+      <button class="btn btn-warning my-2" onclick="miFuncion()">
+        Click aquí
+      </button>
+
+      <!-- 2) onmouseover -->
+      <div class="hover-box my-2" id="zonaColor" onmouseover="cambiarColor()" onmouseout="restaurarColor()">
+        Pasa el ratón por aquí
+      </div>
+
+      <!-- 3) select onchange -->
+      <select id="miSelect" class="form-select w-auto my-2" onchange="mostrarSeleccion()">
+        <option value="">--Elige una opción--</option>
+        <option value="Manzana">Manzana</option>
+        <option value="Naranja">Naranja</option>
+      </select>
+
+      <!-- 4) addEventListener (anónimo) -->
+      <button id="btnEvento" class="btn btn-secondary my-2">Agregar mensaje (addEventListener)</button>
+      <div id="mensaje" class="small text-muted"></div>
+
+      <!-- 5) addEventListener (función separada) -->
+      <button id="miBoton" class="btn btn-primary my-2">Presióname</button>
+
+      <!-- 6) classList add/remove/toggle/replace demo -->
+      <div class="my-3">
+        <button id="btn-add" class="btn btn-success btn-sm me-2">classList.add()</button>
+        <button id="btn-remove" class="btn btn-outline-danger btn-sm me-2">classList.remove()</button>
+        <button id="btn-toggle" class="btn btn-outline-warning btn-sm me-2">classList.toggle()</button>
+        <button id="btn-replace" class="btn btn-info btn-sm">classList.replace()</button>
+      </div>
+
+      <!-- 7) style demo -->
+      <div id="miDiv" class="d-flex align-items-center justify-content-center my-2">
+        Caja de estilos (.style)
+      </div>
+      <div class="d-flex gap-2 justify-content-center">
+        <button id="btnOcultar" class="btn btn-danger btn-sm">Cambiar fondo y ocultar</button>
+        <button id="btnMostrar" class="btn btn-success btn-sm">Mostrar de nuevo</button>
+        <button id="btn" class="btn btn-outline-dark btn-sm">Alternar borde</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-4 bg-dark text-white">
+    © 2025 Tienda de Alimentos — Demostración de eventos y Bootstrap
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ===========================
+    // Utilidades
+    // ===========================
+    const carritoEl = document.getElementById('carrito');
+    function getBool(node){ return String(node.getAttribute('data-seleccionado')) === 'true'; }
+    function setBool(node,val){ node.setAttribute('data-seleccionado', String(val)); }
+    function incCarrito(){ carritoEl.textContent = String(parseInt(carritoEl.textContent||'0',10)+1); }
+    function decCarrito(){
+      const n = Math.max(0, parseInt(carritoEl.textContent||'0',10)-1);
+      carritoEl.textContent = String(n);
+    }
+
+    // Marca visual de selección en una card (Botón 1)
+    function seleccionarCard(card){
+      // a) add: borde + success + sombra
+      card.classList.add('border','border-success','shadow');
+      // b) replace: si tenía border-primary, lo cambiamos por success
+      if(card.classList.contains('border-primary')){
+        card.classList.replace('border-primary','border-success');
+      }
+      // c) toggle de clase personalizada (añade marca de selección)
+      card.classList.add('seleccionada');
+
+      // Mostrar badge "Seleccionado"
+      const badge = card.querySelector('.badge-seleccion');
+      if(badge) badge.style.display = 'inline-block';
+
+      // Mostrar descripción si estaba oculta
+      const desc = card.querySelector('.card-text');
+      if(desc){ desc.classList.remove('d-none'); }
+
+      // Flag + carrito
+      if(!getBool(card)){ setBool(card,true); incCarrito(); }
+    }
+
+    // Quitar selección (Botón 2)
+    function retirarCard(card){
+      // a) remove: sombra y success
+      card.classList.remove('border-success','shadow','seleccionada');
+      // b) asegurar que tenga un borde neutro (add)
+      card.classList.add('border');
+      // c) ocultar badge
+      const badge = card.querySelector('.badge-seleccion');
+      if(badge) badge.style.display = 'none';
+      // d) ocultar descripción con display none (Bootstrap: d-none)
+      const desc = card.querySelector('.card-text');
+      if(desc){ desc.classList.add('d-none'); }
+      // e) si estaba seleccionado, bajar carrito
+      if(getBool(card)){ setBool(card,false); decCarrito(); }
+    }
+
+    // ===========================
+    // Wire-up de las tres cards
+    // ===========================
+    const cManzana  = document.getElementById('card-manzana');
+    const cSandwich = document.getElementById('card-sandwich');
+    const cJugo     = document.getElementById('card-jugo');
+
+    document.getElementById('btn1-manzana').addEventListener('click', ()=> seleccionarCard(cManzana));
+    document.getElementById('btn2-manzana').addEventListener('click', ()=> retirarCard(cManzana));
+
+    document.getElementById('btn1-sandwich').addEventListener('click', ()=> seleccionarCard(cSandwich));
+    document.getElementById('btn2-sandwich').addEventListener('click', ()=> retirarCard(cSandwich));
+
+    document.getElementById('btn1-jugo').addEventListener('click', ()=> seleccionarCard(cJugo));
+    document.getElementById('btn2-jugo').addEventListener('click', ()=> retirarCard(cJugo));
+
+    // ===========================
+    // Extras: TODOS tus fragmentos integrados
+    // ===========================
+
+    // 1) onclick
+    function miFuncion(){ alert("Gracias por visitar la tienda ✨"); }
+
+    // 2) onmouseover
+    function cambiarColor(){ document.getElementById('zonaColor').style.backgroundColor = '#ffe08a'; }
+    function restaurarColor(){ document.getElementById('zonaColor').style.backgroundColor = '#eee'; }
+
+    // 3) select onchange
+    function mostrarSeleccion(){
+      const v = document.getElementById('miSelect').value;
+      if(v) alert("Has seleccionado: " + v);
+    }
+
+    // 4) addEventListener (anónimo)
+    document.getElementById('btnEvento').addEventListener('click', ()=>{
+      document.getElementById('mensaje').textContent = "Mensaje generado con addEventListener().";
+    });
+
+    // 5) addEventListener (función separada)
+    function mostrarMensaje(){ alert("¡Hola, has hecho clic en el botón!"); }
+    document.getElementById('miBoton').addEventListener('click', mostrarMensaje);
+
+    // 6) classList add/remove/toggle/replace (sobre la card de sándwich como demo)
+    document.getElementById('btn-add').addEventListener('click', ()=>{
+      cSandwich.classList.add('shadow','border','border-success');
+    });
+    document.getElementById('btn-remove').addEventListener('click', ()=>{
+      cSandwich.classList.remove('shadow','border-success');
+    });
+    document.getElementById('btn-toggle').addEventListener('click', ()=>{
+      cSandwich.classList.toggle('shadow-lg');
+    });
+    document.getElementById('btn-replace').addEventListener('click', ()=>{
+      if(cSandwich.classList.contains('border-primary')){
+        cSandwich.classList.replace('border-primary','border-success');
+      }else{
+        alert("No hay 'border-primary' para reemplazar en la card de sándwich.");
+      }
+    });
+
+    // 7) style demos
+    const miDiv = document.getElementById('miDiv');
+    const btnOcultar = document.getElementById('btnOcultar');
+    const btnMostrar = document.getElementById('btnMostrar');
+    const btnBorderToggle = document.getElementById('btn');
+
+    // ajustes iniciales (como en tu ejemplo)
+    miDiv.style.color = 'blue';
+    miDiv.style.width = '200px';
+
+    btnOcultar.addEventListener('click', ()=>{
+      miDiv.style.backgroundColor = 'lightgray';
+      miDiv.style.display = 'none';
+    });
+    btnMostrar.addEventListener('click', ()=>{
+      miDiv.style.display = 'block';
+      miDiv.style.backgroundColor = '#ffc107';
+    });
+    btnBorderToggle.addEventListener('click', ()=>{
+      // Emula classList.toggle('border') con estilo inline
+      miDiv.style.border = miDiv.style.border ? '' : '2px solid #212529';
+    });
+
+    // Reloj vivo
+    function tic(){
+      const d = new Date();
+      document.getElementById('reloj').textContent =
+        d.toLocaleTimeString('es-MX', {hour12:false});
+    }
+    setInterval(tic, 1000); tic();
+  </script>
+</body>
+</html>

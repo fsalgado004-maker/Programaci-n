@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad de Selectores</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .contenedor {
+      display: flex;
+      flex-direction: column; /* orden vertical */
+      align-items: center;    /* centra las cajas horizontalmente */
+      gap: 10px;              /* espacio entre cajas */
+      margin-bottom: 20px;
+    }
+
+    .caja {
+      width: 100px;
+      height: 100px;
+      background-color: lightblue;
+      transition: background-color 0.3s;
+    }
+
+    button {
+      margin: 5px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <h1 id="titulo">Manipulación de DOM</h1>
+
+  <!-- Contenedor vertical -->
+  <div class="contenedor">
+    <div class="caja"></div>
+    <div class="caja"></div>
+    <div class="caja"></div>
+  </div>
+
+  <button id="cambiarColor">Cambiar color de las cajas</button>
+  <button id="cambiarTexto">Cambiar texto del título</button>
+
+  <script>
+    // Variables
+    const titulo = document.getElementById("titulo");
+    const cajas = document.querySelectorAll(".caja");
+    let contador = 0;
+
+    // Operadores y asignación
+    contador += 1;
+    let mensaje = "Clicks realizados: " + contador;
+    console.log(mensaje);
+
+    // Manipulación del DOM
+    titulo.style.color = "darkblue";
+
+    // EventListeners
+    document.getElementById("cambiarColor").addEventListener("click", function () {
+      cajas.forEach(function (caja) {
+        let rojo = Math.floor(Math.random() * 256);
+        let verde = Math.floor(Math.random() * 256);
+        let azul = Math.floor(Math.random() * 256);
+        caja.style.backgroundColor = `rgb(${rojo}, ${verde}, ${azul})`;
+      });
+    });
+
+    document.getElementById("cambiarTexto").addEventListener("click", function () {
+      let nuevoTexto = "El título ha cambiado 😎";
+      titulo.textContent = nuevoTexto;
+    });
+  </script>
+</body>
+
+</html>

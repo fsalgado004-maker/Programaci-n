@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carrito Interactivo - Funcionando</title>
+
+  <!-- Bootstrap CSS (estable) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#f8f9fa; padding:28px; }
+    .producto { transition: transform .15s ease; }
+    .producto:active { transform: scale(.995); }
+
+    /* estilo para list items temporales (se quitan después) */
+    .flash-success { background-color: #198754 !important; color: #fff !important; }
+    .flash-danger  { background-color: #dc3545 !important; color: #fff !important; }
+
+    /* pequeño contenedor para diseño */
+    #productos .col-md-4 { display:flex; }
+    .card.producto { width:100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="text-center mb-4">🛒 Carrito de Compras Interactivo (Corregido)</h1>
+
+    <!-- Interfaz: 5 cards de productos -->
+    <div id="productos" class="row gy-3">
+      <!-- Producto template: usamos data-name para JS -->
+      <div class="col-md-4">
+        <div class="card producto">
+          <img src="https://via.placeholder.com/600x350?text=Producto+1" class="card-img-top" alt="Producto 1">
+          <div class="card-body text-center">
+            <h5 class="card-title">Producto 1</h5>
+            <button class="btn btn-success btn-agregar" data-name="Producto 1">Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card producto">
+          <img src="https://via.placeholder.com/600x350?text=Producto+2" class="card-img-top" alt="Producto 2">
+          <div class="card-body text-center">
+            <h5 class="card-title">Producto 2</h5>
+            <button class="btn btn-success btn-agregar" data-name="Producto 2">Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card producto">
+          <img src="https://via.placeholder.com/600x350?text=Producto+3" class="card-img-top" alt="Producto 3">
+          <div class="card-body text-center">
+            <h5 class="card-title">Producto 3</h5>
+            <button class="btn btn-success btn-agregar" data-name="Producto 3">Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card producto">
+          <img src="https://via.placeholder.com/600x350?text=Producto+4" class="card-img-top" alt="Producto 4">
+          <div class="card-body text-center">
+            <h5 class="card-title">Producto 4</h5>
+            <button class="btn btn-success btn-agregar" data-name="Producto 4">Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card producto">
+          <img src="https://via.placeholder.com/600x350?text=Producto+5" class="card-img-top" alt="Producto 5">
+          <div class="card-body text-center">
+            <h5 class="card-title">Producto 5</h5>
+            <button class="btn btn-success btn-agregar" data-name="Producto 5">Agregar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carrito y controles -->
+    <hr class="my-4">
+    <h3>🧺 Productos en el carrito</h3>
+    <ul id="carrito" class="list-group mb-3" style="min-height:60px"></ul>
+
+    <div class="d-flex gap-2 mb-2">
+      <button id="btn-eliminar" class="btn btn-danger">Eliminar último producto</button>
+      <button id="btn-vaciar" class="btn btn-secondary">Vaciar carrito</button>
+    </div>
+
+    <!-- Mensaje de acción -->
+    <div id="mensaje" class="fw-bold" aria-live="polite"></div>
+  </div>
+
+  <!-- JS: Bootstrap bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const carritoEl = document.getElementById('carrito');
+      const mensajeEl = document.getElementById('mensaje');
+      const btnEliminar = document.getElementById('btn-eliminar');
+      const btnVaciar = document.getElementById('btn-vaciar');
+      const agregarBtns = document.querySelectorAll('.btn-agregar');
+
+      // almacenamiento simple del carrito (array)
+      const carrito = [];
+
+      // función para renderizar lista
+      function renderCarrito() {
+        carritoEl.innerHTML = '';
+        carrito.forEach((nombre, idx) => {
+          const li = document.createElement('li');
+          li.className = 'list-group-item d-flex justify-content-between align-items-center';
+          li.textContent = nombre;
+          // agregamos un badge con índice opcional
+          const badge = document.createElement('span');
+          badge.className = 'badge bg-primary rounded-pill';
+          badge.textContent = idx + 1;
+          li.appendChild(badge);
+          carritoEl.appendChild(li);
+        });
+      }
+
+      // mostrar mensaje con color (clase bootstrap de texto)
+      function mostrarMensaje(texto, claseTexto) {
+        mensajeEl.textContent = texto;
+        mensajeEl.className = claseTexto + ' fw-bold';
+        // desaparecer mensaje después de 1.8s
+        setTimeout(() => {
+          mensajeEl.textContent = '';
+          mensajeEl.className = 'fw-bold';
+        }, 1800);
+      }
+
+      // función agregar
+      function agregarProducto(nombre) {
+        // añadir al array
+        carrito.push(nombre);
+
+        // crear elemento en DOM con efecto verde momentáneo
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-center flash-success';
+        li.textContent = nombre;
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-light text-dark rounded-pill';
+        badge.textContent = carrito.length;
+        li.appendChild(badge);
+        carritoEl.appendChild(li);
+
+        // efecto: después de 1.2s quitar el "flash" y reaplicar render para mantener consistencia
+        setTimeout(() => {
+          renderCarrito();
+        }, 1200);
+
+        mostrarMensaje(⁠ Se agregó "${nombre}" ⁠, 'text-success');
+      }
+
+      // función eliminar (el último agregado)
+      function eliminarProducto() {
+        if (carrito.length === 0) {
+          mostrarMensaje('No hay productos para eliminar.', 'text-warning');
+          return;
+        }
+        const eliminado = carrito.pop();
+
+        // efecto visual: si aún hay elementos en la lista, agregamos un li temporal en rojo (opcional)
+        // o simplemente mostrar mensaje y re-render
+        renderCarrito();
+        mostrarMensaje(⁠ Se eliminó "${eliminado}" ⁠, 'text-danger');
+
+        // Para dar feedback extra: añadimos temporalmente un badge rojo al final (no necesario)
+      }
+
+      // vaciar carrito
+      function vaciarCarrito() {
+        if (carrito.length === 0) {
+          mostrarMensaje('Carrito ya está vacío.', 'text-secondary');
+          return;
+        }
+        carrito.length = 0; // vaciar array
+        renderCarrito();
+        mostrarMensaje('Carrito vaciado.', 'text-secondary');
+      }
+
+      // listeners en botones agregar
+      agregarBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const nombre = btn.dataset.name || btn.getAttribute('data-name') || 'Producto';
+          agregarProducto(nombre);
+        });
+      });
+
+      // listeners en eliminar y vaciar
+      btnEliminar.addEventListener('click', eliminarProducto);
+      btnVaciar.addEventListener('click', vaciarCarrito);
+
+      // initial render (vacío)
+      renderCarrito();
+    });
+  </script>
+</body>
+</html>

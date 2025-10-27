@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Buscador de Películas (YTS) — Trailer sin API Key</title>
+  <style>
+    :root { --bg:#0b0b0b; --card:#121212; --accent:#ff4747; --ok:#28a745; --muted:#bdbdbd; color-scheme: dark; }
+    body { margin:0; font-family:Inter, system-ui, Arial; background:var(--bg); color:#eee; padding:28px; display:flex; flex-direction:column; align-items:center; gap:18px; }
+    h1{ margin:0 0 6px 0; font-size:20px; }
+    .search { display:flex; gap:8px; width:100%; max-width:920px; }
+    input[type="search"] { flex:1; padding:10px 12px; border-radius:8px; border:1px solid #222; background:#0f0f0f; color:#eee; outline:none; }
+    button { padding:10px 14px; border-radius:8px; border:none; cursor:pointer; background:var(--accent); color:white; }
+    .container { width:100%; max-width:920px; }
+    .results { display:grid; grid-template-columns: 1fr; gap:10px; margin-top:12px; }
+    .movie { background:var(--card); padding:12px; border-radius:10px; display:flex; gap:12px; align-items:center; }
+    .poster { width:84px; height:120px; object-fit:cover; border-radius:6px; flex-shrink:0; }
+    .meta { flex:1; text-align:left; }
+    .meta h3 { margin:0 0 6px 0; font-size:16px; }
+    .meta p { margin:0; color:var(--muted); font-size:13px; }
+    .watch { display:flex; gap:8px; margin-top:8px; }
+    .btn-pay { background:var(--ok); color:#042; padding:8px 10px; border-radius:8px; border:none; cursor:pointer; }
+    iframe { width:100%; height:420px; border-radius:8px; border: none; margin-top:12px; }
+    .info { color:var(--muted); margin-top:8px; }
+    /* modal */
+    .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.6); }
+    .modal.show { display:flex; }
+    .modal-box { width:94%; max-width:420px; background:#0f0f0f; padding:18px; border-radius:10px; text-align:left; }
+    .modal-box label { font-size:13px; color:var(--muted); display:block; margin-top:8px; }
+    .modal-box input { width:100%; padding:8px; margin-top:6px; border-radius:8px; border:1px solid #222; background:#080808; color:#eee; }
+    .modal-box .actions { display:flex; gap:8px; margin-top:12px; }
+    .link-stream { color:#9ecbff; text-decoration:underline; cursor:pointer; background:none; border:none; padding:0; }
+  </style>
+</head>
+<body>
+  <h1>🔎BUSCA TU PELICULA</h1>
+
+  <div class="search container">
+    <input id="q" type="search" placeholder="Busca una película (ej. Inception, Toy Story, Parasite)..." />
+    <button id="searchBtn">Buscar</button>
+  </div>
+
+  <div id="msg" class="container info">Busca una película para ver resultados.</div>
+
+  <div id="results" class="container results"></div>
+
+  <div id="player" class="container"></div>
+
+  <!-- Modal de pago simulado -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Pago simulado</strong>
+        <button id="closeModal" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <p id="modalTitle" style="margin:10px 0 0 0;color:var(--muted);font-size:14px;"></p>
+      <label>Nombre en la tarjeta</label>
+      <input id="cardName" placeholder="Nombre completo (simulado)" />
+      <label>Número de tarjeta</label>
+      <input id="cardNumber" placeholder="4242 4242 4242 4242 (simulado)" />
+      <div class="actions" style="margin-top:10px;">
+        <button id="confirmPay" class="btn-pay" style="flex:1">Pagar (simulado)</button>
+        <button id="cancelPay" style="flex:1;background:#333;color:#eee;border-radius:8px;border:none;cursor:pointer;">Cancelar</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+        Esto es una simulación. No se transmiten datos de tarjeta reales.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Endpoint público de YTS (no requiere API Key)
+    const API_BASE = "https://yts.mx/api/v2/list_movies.json";
+
+    const qEl = document.getElementById("q");
+    const btn = document.getElementById("searchBtn");
+    const resultsEl = document.getElementById("results");
+    const msg = document.getElementById("msg");
+    const player = document.getElementById("player");
+
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const closeModal = document.getElementById("closeModal");
+    const confirmPay = document.getElementById("confirmPay");
+    const cancelPay = document.getElementById("cancelPay");
+
+    let selectedMovie = null;
+
+    btn.addEventListener("click", ()=> search(qEl.value));
+    qEl.addEventListener("keydown", e => { if (e.key === 'Enter') search(qEl.value); });
+    closeModal.addEventListener("click", ()=> toggleModal(false));
+    cancelPay.addEventListener("click", ()=> toggleModal(false));
+
+    function toggleModal(show) {
+      modal.classList.toggle("show", show);
+      modal.setAttribute("aria-hidden", !show);
+      if (!show) {
+        document.getElementById("cardName").value = "";
+        document.getElementById("cardNumber").value = "";
+      }
+    }
+
+    async function search(query) {
+      resultsEl.innerHTML = "";
+      player.innerHTML = "";
+      if (!query || !query.trim()) {
+        msg.textContent = "Escribe algo para buscar una película.";
+        return;
+      }
+      msg.textContent = "Buscando...";
+      const url = ⁠ ${API_BASE}?query_term=${encodeURIComponent(query)}&limit=12 ⁠;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Respuesta no OK: ' + res.status);
+        const json = await res.json();
+        const movies = json.data && json.data.movies ? json.data.movies : [];
+        if (!movies.length) {
+          msg.textContent = "No se encontraron resultados.";
+          return;
+        }
+        msg.textContent = ⁠ Mostrando ${movies.length} resultados. Haz click en una película para ver el trailer. ⁠;
+        movies.forEach(m => renderMovieItem(m));
+        // Auto-select first
+        renderPlayerForMovie(movies[0]);
+      } catch (err) {
+        console.error(err);
+        // CORS o servicio caído
+        if (err.message.includes('Failed to fetch')) {
+          msg.textContent = "Error de red/CORS. Ejecuta desde un servidor local (Live Server o ⁠ python -m http.server ⁠).";
+        } else {
+          msg.textContent = "Ocurrió un error al consultar la API pública de YTS.";
+        }
+      }
+    }
+
+    function renderMovieItem(movie) {
+      // YTS puede devolver distintos campos: title, year, medium_cover_image, yt_trailer_code
+      const el = document.createElement('div');
+      el.className = 'movie';
+      el.innerHTML = `
+        <img class="poster" src="${movie.medium_cover_image || ''}" alt="${escapeHtml(movie.title)}">
+        <div class="meta">
+          <h3>${escapeHtml(movie.title)} ${movie.year ? '('+movie.year+')' : ''}</h3>
+          <p>${(movie.summary || movie.description_full || '').slice(0,140) || 'Sin descripción.'}</p>
+          <div class="watch">
+            <button class="btn-watch">Ver trailer</button>
+            <button class="btn-pay-now">💳 Comprar / Pagar</button>
+            <button class="link-stream">Abrir página (YTS)</button>
+          </div>
+        </div>
+      `;
+      el.querySelector('.btn-watch').onclick = () => renderPlayerForMovie(movie);
+      el.querySelector('.btn-pay-now').onclick = () => openPaymentModal(movie);
+      el.querySelector('.link-stream').onclick = () => {
+        // redirigimos a la página de la película en YTS (no es un servicio de streaming real)
+        if (movie.url) window.open(movie.url, '_blank');
+        else window.open(⁠ https://yts.mx/movies/${movie.slug || ''} ⁠, '_blank');
+      };
+      resultsEl.appendChild(el);
+    }
+
+    function renderPlayerForMovie(movie) {
+      selectedMovie = movie;
+      player.innerHTML = '';
+      let trailerCode = movie.yt_trailer_code || movie.youtube_trailer_code || (movie.torrents && movie.torrents.yt_trailer_code) || null;
+      // En algunos endpoints el código está en movie.yt_trailer_code; si no existe, buscamos dentro de data.movie (si viniera de movie_details)
+      if (!trailerCode && movie.url) {
+        // Aún sin código, intentamos extraer de movie.large_screenshot_image u otros campos (no garantizado).
+      }
+
+      const titleHtml = ⁠ <h2 style="margin:0 0 8px 0;">${escapeHtml(movie.title)} ${movie.year ? '('+movie.year+')' : ''}</h2> ⁠;
+      if (trailerCode) {
+        // insertar iframe de YouTube
+        player.innerHTML = `
+          <div style="background:var(--card);padding:12px;border-radius:10px;">
+            ${titleHtml}
+            <iframe src="https://www.youtube.com/embed/${encodeURIComponent(trailerCode)}" allowfullscreen title="${escapeHtml(movie.title)} - Trailer"></iframe>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn-pay-now">💳 Comprar / Pagar</button>
+              <button class="link-stream">Ir a servicio de streaming</button>
+            </div>
+          </div>
+        `;
+        player.querySelector('.btn-pay-now').onclick = () => openPaymentModal(movie);
+        player.querySelector('.link-stream').onclick = () => {
+          // Redirigimos a un servicio de streaming (simulado): aquí puedes ajustar al que quieras.
+          window.open('https://www.netflix.com', '_blank');
+        };
+      } else {
+        player.innerHTML = `
+          <div style="background:var(--card);padding:12px;border-radius:10px;">
+            ${titleHtml}
+            <p style="color:var(--muted);">No se encontró código de trailer en la respuesta de YTS. Prueba otro resultado o busca en YouTube.</p>
+            <div style="margin-top:8px;">
+              <button class="link-stream">Buscar en YouTube</button>
+              <button class="btn-pay-now">💳 Comprar / Pagar</button>
+            </div>
+          </div>
+        `;
+        player.querySelector('.link-stream').onclick = () => {
+          const q = encodeURIComponent(movie.title + ' trailer');
+          window.open(⁠ https://www.youtube.com/results?search_query=${q} ⁠, '_blank');
+        };
+        player.querySelector('.btn-pay-now').onclick = () => openPaymentModal(movie);
+      }
+    }
+
+    function openPaymentModal(movie) {
+      modalTitle.textContent = ⁠ Compra acceso a: ${movie.title} ${movie.year ? '('+movie.year+')' : ''} ⁠;
+      toggleModal(true);
+    }
+
+    function toggleModal(show) {
+      modal.classList.toggle('show', show);
+      modal.setAttribute('aria-hidden', !show);
+    }
+
+    confirmPay.addEventListener('click', () => {
+      // Simulación: validar campos mínimos
+      const name = document.getElementById('cardName').value.trim();
+      const card = document.getElementById('cardNumber').value.trim();
+      if (!name || !card) {
+        alert('Completa los campos (esto es una simulación).');
+        return;
+      }
+      toggleModal(false);
+      msg.textContent = 'Pago simulado procesado. Redirigiendo al servicio de streaming...';
+      // Redirigir (simulado) a Netflix; en un producto real aquí usarías el deep link del servicio
+      setTimeout(() => { window.open('https://www.netflix.com', '_blank'); msg.textContent = 'Listo.'; }, 800);
+    });
+
+    // pequeña función para evitar inyección en textos
+    function escapeHtml(s){ return (s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+  </script>
+</body>
+</html>

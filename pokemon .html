@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokedex mínima (PokeAPI)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#fafafa; }
+    .card { border-radius: 14px; }
+    .pill { display:inline-block; padding:.25rem .6rem; border-radius:999px; font-size:.85rem; margin:.15rem; background:#efefef; }
+    .type-pill { color:#fff; }
+    .type-normal{ background:#A8A77A;}
+    .type-fire{ background:#EE8130;}
+    .type-water{ background:#6390F0;}
+    .type-electric{ background:#F7D02C;}
+    .type-grass{ background:#7AC74C;}
+    .type-ice{ background:#96D9D6;}
+    .type-fighting{ background:#C22E28;}
+    .type-poison{ background:#A33EA1;}
+    .type-ground{ background:#E2BF65;}
+    .type-flying{ background:#A98FF3;}
+    .type-psychic{ background:#F95587;}
+    .type-bug{ background:#A6B91A;}
+    .type-rock{ background:#B6A136;}
+    .type-ghost{ background:#735797;}
+    .type-dragon{ background:#6F35FC;}
+    .type-dark{ background:#705746;}
+    .type-steel{ background:#B7B7CE;}
+    .type-fairy{ background:#D685AD;}
+    .skeleton {
+      background: linear-gradient(90deg,#eee 25%,#f5f5f5 37%,#eee 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.2s linear infinite;
+      border-radius: 8px; min-height: 12px;
+    }
+    @keyframes shimmer { 0%{background-position:100% 0} 100%{background-position:0 0} }
+    .muted { color:#6c757d; }
+    .error { color:#b00020; font-weight:600; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">Pokedex (PokeAPI)</a>
+      <form class="d-flex" role="search" onsubmit="event.preventDefault(); doSearch();">
+        <input id="query" class="form-control me-2" type="search" placeholder="Ej: ditto o 132" aria-label="Buscar">
+        <button class="btn btn-danger" type="button" onclick="doSearch()">Buscar</button>
+      </form>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card p-3">
+          <div class="text-center">
+            <div id="spriteWrap" class="mb-2">
+              <div class="skeleton" style="height:200px;"></div>
+            </div>
+            <h2 id="title" class="fw-bold text-capitalize">—</h2>
+            <div class="muted" id="subtitle">ID — · Generación —</div>
+          </div>
+          <hr>
+          <div>
+            <div class="mb-2"><strong>Tipos:</strong> <span id="types">—</span></div>
+            <div class="mb-2"><strong>Experiencia base:</strong> <span id="baseExp">—</span></div>
+            <div class="mb-2"><strong>Altura:</strong> <span id="height">—</span></div>
+            <div class="mb-2"><strong>Peso:</strong> <span id="weight">—</span></div>
+          </div>
+        </div>
+
+        <div class="card p-3 mt-4">
+          <h5 class="fw-bold mb-2">Cries (audio)</h5>
+          <div class="mb-2">
+            <div class="muted mb-1">latest</div>
+            <audio id="cryLatest" controls preload="none" style="width:100%"></audio>
+          </div>
+          <div>
+            <div class="muted mb-1">legacy</div>
+            <audio id="cryLegacy" controls preload="none" style="width:100%"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card p-3">
+          <h5 class="fw-bold">Habilidades</h5>
+          <div id="abilities" class="mb-3">—</div>
+          <h5 class="fw-bold">Objetos que puede sostener (held items)</h5>
+          <div id="heldItems" class="mb-3">—</div>
+          <h5 class="fw-bold">Movimiento de ejemplo</h5>
+          <div id="moveSample" class="mb-3">—</div>
+          <h5 class="fw-bold">Encuentros (algunos lugares)</h5>
+          <div id="encounters">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4" id="status"></div>
+  </main>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+
+    async function doSearch() {
+      const q = ($("query").value || "ditto").trim().toLowerCase();
+      renderLoading();
+      try {
+        // pokemon
+        const pkm = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(q)}`);
+        // species (para generación y datos adicionales)
+        const species = await fetchJSON(pkm.species.url);
+        // encounters
+        let encounters = [];
+        try {
+          encounters = await fetchJSON(pkm.location_area_encounters);
+        } catch { /* algunos pokémon no tienen */ }
+
+        renderPokemon(pkm, species, encounters);
+        $("status").innerHTML = "";
+      } catch (err) {
+        $("status").innerHTML = `<div class="error">No se encontró “${q}”. Intenta con otro nombre o ID.</div>`;
+        renderErrorState();
+        console.error(err);
+      }
+    }
+
+    async function fetchJSON(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);
+      return res.json();
+    }
+
+    function renderLoading() {
+      $("spriteWrap").innerHTML = `<div class="skeleton" style="height:200px;"></div>`;
+      $("title").textContent = "Cargando…";
+      $("subtitle").textContent = "";
+      $("types").textContent = "—";
+      $("baseExp").textContent = "—";
+      $("height").textContent = "—";
+      $("weight").textContent = "—";
+      $("abilities").textContent = "—";
+      $("heldItems").textContent = "—";
+      $("moveSample").textContent = "—";
+      $("encounters").textContent = "—";
+      $("cryLatest").src = "";
+      $("cryLegacy").src = "";
+    }
+
+    function renderErrorState() {
+      $("spriteWrap").innerHTML = `<div class="skeleton" style="height:200px;"></div>`;
+      $("title").textContent = "—";
+      $("subtitle").textContent = "";
+      $("types").textContent = "—";
+      $("baseExp").textContent = "—";
+      $("height").textContent = "—";
+      $("weight").textContent = "—";
+      $("abilities").textContent = "—";
+      $("heldItems").textContent = "—";
+      $("moveSample").textContent = "—";
+      $("encounters").textContent = "—";
+      $("cryLatest").src = "";
+      $("cryLegacy").src = "";
+    }
+
+    function renderPokemon(pkm, species, encounters) {
+      // Sprite (fallbacks)
+      const sprite = pkm.sprites?.other?.["official-artwork"]?.front_default
+                  || pkm.sprites?.front_default
+                  || "";
+
+      $("spriteWrap").innerHTML = sprite
+        ? `<img src="${sprite}" alt="${pkm.name}" class="img-fluid" style="max-height:220px">`
+        : `<div class="muted">Sin imagen</div>`;
+
+      // Título y subtítulo
+      $("title").textContent = `${pkm.name}`;
+      const gen = species?.generation?.name?.replace("generation-","Generación ");
+      $("subtitle").textContent = `ID ${pkm.id} · ${gen || "—"}`;
+
+      // Tipos
+      const typesHTML = pkm.types
+        .sort((a,b)=>a.slot-b.slot)
+        .map(t => {
+          const typeName = t.type.name;
+          return `<span class="pill type-pill type-${typeName} text-capitalize">${typeName}</span>`;
+        })
+        .join("");
+      $("types").innerHTML = typesHTML || "—";
+
+      // Stats simples
+      $("baseExp").textContent = pkm.base_experience ?? "—";
+      $("height").textContent = `${pkm.height ?? "—"} (decímetros)`;
+      $("weight").textContent = `${pkm.weight ?? "—"} (hectogramos)`;
+
+      // Habilidades
+      const abilitiesHTML = pkm.abilities
+        .sort((a,b)=>a.slot-b.slot)
+        .map(ab => {
+          const hidden = ab.is_hidden ? '<span class="pill" title="Habilidad oculta">oculta</span>' : '';
+          return `
+            <div class="mb-1">
+              <strong class="text-capitalize">${ab.ability.name}</strong>
+              ${hidden}
+              <span class="muted">· slot ${ab.slot}</span>
+            </div>`;
+        }).join("");
+      $("abilities").innerHTML = abilitiesHTML || "—";
+
+      // Held items
+      const heldItemsHTML = (pkm.held_items?.length ? pkm.held_items : [])
+        .map(it => `<span class="pill text-capitalize">${it.item.name}</span>`)
+        .join("");
+      $("heldItems").innerHTML = heldItemsHTML || `<span class="muted">Ninguno</span>`;
+
+      // Movimiento de ejemplo (el primero o 'transform' si existe)
+      const move = pickMove(pkm.moves, "transform");
+      if (move) {
+        $("moveSample").innerHTML = `
+          <div><strong class="text-capitalize">${move.move.name}</strong></div>
+          <div class="muted">Aprendido en versiones: ${move.version_group_details.map(v=>v.version_group.name).slice(0,5).join(", ") || "—"}</div>
+        `;
+      } else {
+        $("moveSample").innerHTML = `<span class="muted">No disponible</span>`;
+      }
+
+      // Encounters — listar algunos lugares
+      const encHTML = (encounters || []).slice(0,6).map(e => `
+        <div class="mb-1">
+          <span class="pill">${e.location_area.name}</span>
+          <span class="muted">· versiones: ${e.version_details.map(v=>v.version.name).join(", ")}</span>
+        </div>
+      `).join("");
+      $("encounters").innerHTML = encHTML || `<span class="muted">Sin datos de encuentro</span>`;
+
+      // Cries (latest / legacy si existen en el recurso /pokemon)
+      const latest = pkm.cries?.latest || "";
+      const legacy = pkm.cries?.legacy || "";
+      $("cryLatest").src = latest;
+      $("cryLegacy").src = legacy;
+    }
+
+    function pickMove(moves, preferName) {
+      if (!moves || !moves.length) return null;
+      const found = preferName ? moves.find(m => m.move?.name === preferName) : null;
+      return found || moves[0];
+    }
+
+    // Carga inicial con Ditto (id 132)
+    window.addEventListener("DOMContentLoaded", () => {
+      $("query").value = "ditto";
+      doSearch();
+    });
+  </script>
+</body>
+</html>
